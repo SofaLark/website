@@ -2,11 +2,11 @@
 :root{--night:#071A18;--couch:#0F5F50;--glow:#2BE0B0;--lark:#FFC21F;--text:#E9F5F1;--quiet:#A6C8BE}
 *{box-sizing:border-box}
 body{margin:0;font:400 18px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--night)}
-header{padding:20px 24px;border-bottom:3px solid var(--couch)}
+header{padding:12px 24px;border-bottom:3px solid var(--couch)}
 header a{display:flex;align-items:center;gap:12px;max-width:720px;margin:auto;font:italic 900 30px/1 Kanit,sans-serif;color:var(--lark);text-decoration:none}
-header img{width:58px}
+header img{width:72px;height:72px}
 .hero{padding:40px 24px 56px;text-align:center;background:radial-gradient(ellipse at 50% 38%,#11574A 0,var(--night) 68%)}
-.hero img{width:min(560px,94%)}
+.hero img{display:block;margin:auto;width:560px;max-width:94%;height:auto}
 h1,h2{font-family:Kanit,sans-serif;font-style:italic;font-weight:900;color:var(--lark);text-wrap:balance}
 h1{font-size:clamp(34px,6vw,54px);line-height:1.08;margin:20px auto 12px}
 .hero p{max-width:44ch;margin:0 auto}
