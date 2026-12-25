@@ -1,0 +1,40 @@
+name: Platform list
+
+# Every week: which platform films and series were made for, from Wikidata (CC0), for the shelves in the app.
+# The app fetches platforms.tsv from the website about once a week.
+on:
+  schedule: [{ cron: "23 5 * * 1" }]
+  workflow_dispatch:
+  push: { paths: ["tools/**", ".github/workflows/platforms.yml"], branches: [main] }
+
+concurrency: { group: platforms, cancel-in-progress: false }
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write, pages: write }
+    steps:
+      - uses: actions/checkout@v7
+      - run: mkdir -p /tmp/out && python3 tools/platforms.py /tmp/out | grep -E "COUNT|KNOWN|WRONG|again|not answer|nothing"
+      - name: Only a list that looks right replaces the old one
+        run: |
+          python3 - <<'P'
+          import collections, datetime, os
+          new = [l for l in open("/tmp/out/platforms.tsv", encoding="utf-8")]
+          old = [l for l in open("platforms.tsv", encoding="utf-8") if not l.startswith("#")] if os.path.exists("platforms.tsv") else []
+          count = lambda ls: collections.Counter(l.split("\t")[0] for l in ls)
+          a, b = count(old), count(new)
+          assert len(new) > 7000 and all(l.count("\t") == 4 for l in new), len(new)
+          for p in a: assert b[p] >= .85 * a[p], (p, a[p], b[p])
+          print("titles:", len(old), "->", len(new), "new:", [l.split("\t")[4].strip() for l in new if l not in set(old)][:40])
+          if new != old: open("platforms.tsv", "w", encoding="utf-8").write("# " + datetime.date.today().isoformat() + "\n" + "".join(new))
+          P
+      - name: Put it on the website
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git add platforms.tsv
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "Sofalark list"; git config user.email build@localhost
+          git commit -qm "Platform list of $(date +%F)"; git push -q
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" # a push by this robot doesn't start one
