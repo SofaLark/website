@@ -10,6 +10,9 @@ header img{width:72px;height:72px}
 h1,h2{font-family:Kanit,sans-serif;font-style:italic;font-weight:900;color:var(--lark);text-wrap:balance}
 h1{font-size:clamp(34px,6vw,54px);line-height:1.08;margin:20px auto 12px}
 .hero p{max-width:44ch;margin:0 auto}
+.get{display:inline-block;margin:28px 0 12px;padding:16px 32px;border-radius:14px;background:var(--lark);color:var(--night);font:italic 900 22px/1.2 Kanit,sans-serif;text-decoration:none}
+.get:hover{background:#FFD257}
+.hero .small{font-size:16px;color:var(--quiet)}
 main{max-width:720px;margin:auto;padding:40px 24px 72px}
 main h1{margin:0 0 8px}
 h2{font-size:26px;line-height:1.2;margin:40px 0 8px}
