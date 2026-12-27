@@ -18,6 +18,6 @@ jobs:
           K=78a5eb5e0d80f380cae458a3f34a9bc2
           for i in $(seq 1 25); do [ "$(curl -s https://sofalark.com/$K.txt)" = "$K" ] && break; sleep 15; done
           sleep 60
-          for p in "" iptv-player support privacy robots.txt sitemap.xml; do echo "/$p $(curl -s -o /dev/null -w '%{http_code}' https://sofalark.com/$p)"; done
+          for p in "" iptv-player support updates privacy robots.txt sitemap.xml; do echo "/$p $(curl -s -o /dev/null -w '%{http_code}' https://sofalark.com/$p)"; done
           curl -s https://sofalark.com/ | grep -o "<title>[^<]*"; curl -s https://sofalark.com/iptv-player | grep -o "<title>[^<]*"
-          curl -s -w "IndexNow %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json; charset=utf-8" -d '{"host":"sofalark.com","key":"'$K'","keyLocation":"https://sofalark.com/'$K'.txt","urlList":["https://sofalark.com/","https://sofalark.com/iptv-player","https://sofalark.com/support","https://sofalark.com/privacy"]}'
+          curl -s -w "IndexNow %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json; charset=utf-8" -d '{"host":"sofalark.com","key":"'$K'","keyLocation":"https://sofalark.com/'$K'.txt","urlList":["https://sofalark.com/","https://sofalark.com/iptv-player","https://sofalark.com/support","https://sofalark.com/updates","https://sofalark.com/privacy"]}'
