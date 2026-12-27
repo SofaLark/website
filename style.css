@@ -94,6 +94,10 @@ p{margin:0;text-wrap:pretty}
 .text h2{font-size:26px;line-height:1.2;margin:44px 0 8px}
 .text p,.text ul{margin:0 0 16px}.text ul{padding-left:22px}.text li{margin-bottom:10px}
 
+.text ol{margin:0 0 16px;padding-left:24px}.text ol ul{margin:10px 0 0}.text h3{margin:26px 0 4px}.text .get{margin:8px 0}
+.scroll{overflow-x:auto;margin:0 0 16px}.text table{width:100%;border-collapse:collapse;font-size:17px;line-height:1.4}
+.text th,.text td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}.text th{color:var(--lark)}
+
 @media(max-width:820px){
 .top .wrap{height:64px;gap:14px}.top nav{display:none}.brand{font-size:24px}.brand img{width:44px;height:44px}
 .two{grid-template-columns:minmax(0,1fr)}

@@ -1,0 +1,23 @@
+name: Tell the search engines
+
+# After a change to a page: tells Bing and the others that take part (indexnow.org). ChatGPT and Copilot look things up there too.
+# The key is public by design: it only proves that whoever tells them can put a file on this website.
+on:
+  push: { paths: ["*.html"], branches: [main] }
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wait for the website, then tell them
+        run: |
+          K=78a5eb5e0d80f380cae458a3f34a9bc2
+          for i in $(seq 1 25); do [ "$(curl -s https://sofalark.com/$K.txt)" = "$K" ] && break; sleep 15; done
+          sleep 60
+          for p in "" iptv-player support privacy robots.txt sitemap.xml; do echo "/$p $(curl -s -o /dev/null -w '%{http_code}' https://sofalark.com/$p)"; done
+          curl -s https://sofalark.com/ | grep -o "<title>[^<]*"; curl -s https://sofalark.com/iptv-player | grep -o "<title>[^<]*"
+          curl -s -w "IndexNow %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json; charset=utf-8" -d '{"host":"sofalark.com","key":"'$K'","keyLocation":"https://sofalark.com/'$K'.txt","urlList":["https://sofalark.com/","https://sofalark.com/iptv-player","https://sofalark.com/support","https://sofalark.com/privacy"]}'
