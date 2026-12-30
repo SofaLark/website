@@ -1,9 +1,9 @@
 name: Actor list
 
-# Every month: which films and series an actor is in, from Wikidata (CC0), for the search in the app.
-# The app fetches the one small file that fits what is typed, and keeps it for a month. Takes about half an hour.
+# Every week: which films and series an actor is in, from Wikidata (CC0), for the search in the app.
+# The app fetches the one small file that fits what is typed, and keeps it for a week. Takes about half an hour.
 on:
-  schedule: [{ cron: "41 6 3 * *" }]
+  schedule: [{ cron: "41 6 * * 3" }]
   workflow_dispatch:
   push: { paths: ["tools/people.py", ".github/workflows/people.yml"], branches: [main] }
 
