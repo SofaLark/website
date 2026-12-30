@@ -1,0 +1,36 @@
+name: Actor list
+
+# Which films and series an actor is in, from Wikidata (CC0), for the search in the app.
+on:
+  workflow_dispatch:
+  push: { paths: ["tools/people.py", ".github/workflows/people.yml"], branches: [people] }
+
+concurrency: { group: people, cancel-in-progress: true }
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -u tools/people.py /tmp/people
+      - name: What is in it
+        run: |
+          python3 - <<'P'
+          import collections, glob, gzip, os
+          who = {}
+          for f in glob.glob("/tmp/people/*.tsv"):
+              for l in open(f, encoding="utf-8"): n, t = l.rstrip("\n").split("\t"); who[(n, t)] = t.split()
+          size = sorted((os.path.getsize(f), len(gzip.compress(open(f, "rb").read())), os.path.basename(f)) for f in glob.glob("/tmp/people/*.tsv"))
+          print("files", len(size), "MB", sum(s[0] for s in size) / 1e6, "packed", sum(s[1] for s in size) / 1e6, "largest", size[-8:], "middle", size[len(size) // 2])
+          per = collections.Counter(t for v in who.values() for t in v); hit = sorted(per.values())
+          print("titles", len(per), "films", sum(t[0] == "m" for t in per), "actors per title: middle", hit[len(hit) // 2], "one only", sum(h == 1 for h in hit))
+          print("people with one title", sum(len(v) == 1 for v in who.values()), "of", len(who))
+          for w in ["Tom Hanks", "Keanu Reeves", "Adam Sandler", "Meryl Streep", "Ryan Reynolds", "Margot Robbie", "Jason Statham", "Pedro Pascal", "Zendaya", "Sydney Sweeney", "Danny McBride", "Dwayne Johnson", "Michael B. Jordan", "Penélope Cruz"]:
+              print("WHO", w, [(len(v), sum(x[0] == "s" for x in v)) for (n, _), v in who.items() if n == w])
+          known = {"The Matrix": "m603", "Forrest Gump": "m13", "Barbie": "m346698", "Oppenheimer": "m872585", "Happy Gilmore": "m9614", "John Wick": "m245891", "The Beekeeper": "m866398", "Anyone but You": "m1072790", "Dune 2": "m693134", "Breaking Bad": "s1396", "The Last of Us": "s100088", "Euphoria": "s85552"}
+          print("TITLES", {k: per[v] for k, v in known.items()})
+          P
+      - uses: actions/upload-artifact@v4
+        with: { name: people, path: /tmp/people, retention-days: 3 }
